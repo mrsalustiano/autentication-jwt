@@ -1,0 +1,55 @@
+services:
+
+  stateless-auth-db:
+    image: postgres:17.10
+    container_name: stateless-auth-db
+    environment:
+      POSTGRES_DB: auth-db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - D:/docker/data/stateless-auth-db:/var/lib/postgresql/data
+    networks:
+      - backend-network
+
+  stateful-auth-db:
+    image: postgres:17.10
+    container_name: stateful-auth-db
+    environment:
+      POSTGRES_DB: auth-db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - D:/docker/data/stateful-auth-db:/var/lib/postgresql/data
+    networks:
+      - backend-network
+
+  token-redis:
+    image: redis:latest
+    container_name: token-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - D:/docker/data/token-redis:/data
+    networks:
+      - backend-network
+
+  redis-web:
+    image: rediscommander/redis-commander:latest
+    container_name: redis-web
+    environment:
+      REDIS_HOSTS: local:token-redis:6379
+    ports:
+      - "9000:8081"
+    depends_on:
+      - token-redis
+    networks:
+      - backend-network
+
+networks:
+  backend-network:
+    driver: bridge
